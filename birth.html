@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root { --primary: #ff4d6d; --secondary: #ffb3c1; }
+        body { margin: 0; background: #000; color: white; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+        .page { height: 100vh; width: 100vw; display: flex; flex-direction: column; justify-content: center; align-items: center; position: absolute; transition: 0.5s; text-align: center; }
+        .hidden { transform: translateY(100%); opacity: 0; pointer-events: none; }
+        
+        /* Task 1: Happy Birthday Animation */
+        #bday-text { font-size: 3rem; animation: glow 1.5s infinite alternate; }
+        @keyframes glow { from { text-shadow: 0 0 10px #fff; } to { text-shadow: 0 0 30px var(--primary); } }
+
+        /* Task 2: Balloons */
+        .balloon-zone { display: flex; gap: 15px; margin-top: 20px; }
+        .balloon { font-size: 4rem; cursor: pointer; transition: 0.2s; }
+        .balloon:hover { transform: scale(1.1); }
+        #message-reveal { font-size: 1.5rem; color: var(--secondary); margin-top: 20px; height: 30px; }
+
+        /* Task 3: 3D Box */
+        #canvas-container { width: 100%; height: 60%; }
+
+        /* Task 4: Photos & Quotes */
+        .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; overflow-y: auto; padding: 20px; }
+        .gallery img { width: 140px; height: 140px; object-fit: cover; border-radius: 10px; border: 2px solid white; }
+        .quote { font-style: italic; padding: 20px; color: #ccc; }
+        
+        button { padding: 12px 24px; border-radius: 20px; border: none; background: var(--primary); color: white; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="p1" class="page">
+        <h1 id="bday-text">Happy Birthday! ✨</h1>
+        <p>I have a surprise for you...</p>
+        <button onclick="showPage('p2')">Start</button>
+    </div>
+
+    <div id="p2" class="page hidden">
+        <h2>Pop 4 balloons to find the message!</h2>
+        <div class="balloon-zone">
+            <div class="balloon" onclick="pop(this, 'You')">🎈</div>
+            <div class="balloon" onclick="pop(this, 'Are')">🎈</div>
+            <div class="balloon" onclick="pop(this, 'Best')">🎈</div>
+            <div class="balloon" onclick="pop(this, 'Friend')">🎈</div>
+        </div>
+        <div id="message-reveal"></div>
+        <button id="next-to-box" class="hidden" style="margin-top:20px" onclick="showPage('p3'); init3D();">Next</button>
+    </div>
+
+    <div id="p3" class="page hidden">
+        <h2>Tap the box to open your gift!</h2>
+        <div id="canvas-container"></div>
+    </div>
+
+    <div id="p4" class="page hidden" style="justify-content: flex-start; overflow-y: scroll;">
+        <h2 style="margin-top:50px">Our Memories</h2>
+        <div class="gallery">
+            <img src="photo1.jpg" alt="Memory 1">
+            <img src="photo2.jpg" alt="Memory 2">
+            <img src="photo3.jpg" alt="Memory 3">
+        </div>
+        <div class="quote">
+            "A best friend is someone who makes you laugh a little louder, smile a little brighter, and live a little better."
+        </div>
+    </div>
+
+    <script>
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        let count = 0;
+        let msg = [];
+        function pop(el, word) {
+            el.innerHTML = "💥";
+            setTimeout(() => el.style.visibility = 'hidden', 200);
+            msg.push(word);
+            document.getElementById('message-reveal').innerText = msg.join(" ");
+            count++;
+            if(count === 4) document.getElementById('next-to-box').classList.remove('hidden');
+        }
+
+        // --- 3D GIFT BOX CODE ---
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / (window.innerHeight*0.6), 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight * 0.6);
+            container.appendChild(renderer.domElement);
+
+            const geometry = new THREE.BoxGeometry(2, 2, 2);
+            const material = new THREE.MeshStandardMaterial({ color: 0xff4d6d });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(2, 2, 5);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040));
+
+            camera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                cube.rotation.y += 0.02;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            container.addEventListener('click', () => {
+                showPage('p4');
+            });
+        }
+    </script>
+</body>
+</html>
